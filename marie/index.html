@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Uma Mensagem Secreta</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#ff6b9f; --glass:rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:linear-gradient(120deg,#071029 0%, #0f1724 60%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+    .card{width:100%;max-width:880px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;padding:36px;box-shadow: 0 10px 30px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:64px;height:64px;border-radius:12px;background:radial-gradient(circle at 30% 20%, #ffd6e6, #ff6b9f 40%, #9b2a6f 100%);display:flex;align-items:center;justify-content:center;font-weight:700;color:#2b0226}
+    h1{margin:0;font-size:20px}
+    p.lead{margin-top:6px;color:#bcd3ea}
+
+    /* password overlay */
+    .overlay{position:absolute;inset:0;background:linear-gradient(180deg, rgba(3,6,12,0.8), rgba(3,6,12,0.9));display:flex;align-items:center;justify-content:center;padding:24px}
+    .gate{background:var(--card);padding:28px;border-radius:12px;min-width:320px;max-width:460px;border:1px solid rgba(255,255,255,0.04);backdrop-filter: blur(6px);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    .gate h2{margin:0 0 8px 0}
+    .gate p{margin:0 0 16px 0;color:#bcd3ea}
+    .field{display:flex;gap:8px}
+    input[type=password]{flex:1;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:var(--glass);color:inherit;font-size:15px}
+    button{padding:12px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#ff937a);color:white;font-weight:600;cursor:pointer}
+    .hint{margin-top:12px;font-size:13px;color:#95b5d9}
+
+    /* secret content */
+    .secret{opacity:0;transform:translateY(14px);transition:all .6s cubic-bezier(.2,.9,.3,1);pointer-events:none}
+    .secret.visible{opacity:1;transform:none;pointer-events:auto}
+
+    .declaration{padding:24px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03)}
+    .heart{font-size:72px;margin:12px 0;display:flex;align-items:center;gap:12px}
+    .from{margin-top:20px;color:#cfe8ff;text-align:right;font-weight:600}
+
+    footer{margin-top:18px;color:#9fb8da;font-size:13px}
+
+    /* small responsive */
+    @media(max-width:520px){.card{padding:20px}.gate{padding:18px}.heart{font-size:56px}}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <header>
+      <div class="logo">♥</div>
+      <div>
+        <h1>Uma mensagem só para você</h1>
+        <p class="lead">Antes de abrir, é preciso uma senha — é algo só nosso.</p>
+      </div>
+    </header>
+
+    <section style="margin-top:22px">
+      <div class="declaration secret" id="secret">
+        <div class="heart">❤️</div>
+        <h2>Feliz aniversário meu amor,</h2>
+        <p>Desde o começo em que se conhecemos, eu sabia que você era o meu amor, parabéns pela resolução do problema sua cabeçuda, eu te amo muito meu amorzão, eu sempre vou te amar minha orangotanga ❤️</p>
+        <p class="from">Com todo carinho do mundo e além,<br/><strong>Seu amor</strong></p>
+      </div>
+
+      <footer>
+        <small>De Pedro P/ Marie. </small>
+      </footer>
+    </section>
+
+    <div class="overlay" id="overlay" aria-hidden="false">
+      <div class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+        <h2 id="gateTitle">Acesso protegido</h2>
+        <p></p>
+        <div class="field">
+          <input id="pwd" type="password" placeholder="senha..." aria-label="Senha" />
+          <button id="btn">Abrir</button>
+        </div>
+        <div class="hint">Se quiser, use a senha padrão para testar.</div>
+      </div>
+    </div>
+  </main>
+
+ <script>
+  // --- CONFIGURE AQUI ---
+  const PASSWORD = 'segredinho 31/10/2025'; // Troque a senha aqui
+  // ----------------------
+
+  const overlay = document.getElementById('overlay');
+  const secret = document.getElementById('secret');
+  const input = document.getElementById('pwd');
+  const btn = document.getElementById('btn');
+
+  function unlock(animate = true) {
+    overlay.style.display = 'none'; // Esconde o painel completamente
+    if (animate) {
+      secret.classList.add('visible');
+    } else {
+      secret.classList.add('visible');
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    const val = input.value.trim();
+    if (val === PASSWORD) {
+      unlock();
+    } else {
+      input.value = '';
+      input.focus();
+      // Efeito de erro visual
+      const gate = btn.closest('.gate');
+      gate.animate(
+        [
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(-8px)' },
+          { transform: 'translateX(8px)' },
+          { transform: 'translateX(0)' }
+        ],
+        { duration: 250, iterations: 1 }
+      );
+    }
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') btn.click();
+  });
+
+  // Permite desbloquear pela URL: ?key=senha
+  (function () {
+    const params = new URLSearchParams(location.search);
+    const k = params.get('key');
+    if (k && k === PASSWORD) {
+      unlock(false);
+    }
+  })();
+</script>
+
